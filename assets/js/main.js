@@ -119,6 +119,16 @@
     else setTimeout(() => names.classList.add("is-foiled"), 2100);
   });
 
+  const scrollToTop = () => {
+    if (location.hash && document.getElementById(location.hash.slice(1))) return;
+    const root = document.documentElement;
+    const prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";   
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = prev;
+  };
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
   if (document.body.classList.contains("intro-active")) {
     let opened = false, finished = false;
     const finish = () => {
@@ -126,9 +136,13 @@
       finished = true;
       try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
       intro.classList.add("is-leaving");
+      scrollToTop();
       startHero();
       setTimeout(() => Petals.burst(120), 250);
-      setTimeout(() => document.body.classList.remove("intro-active"), 950);
+      setTimeout(() => {
+        document.body.classList.remove("intro-active");
+        scrollToTop();
+      }, 950);
     };
     const open = () => {
       if (opened) return;
