@@ -47,7 +47,7 @@
     const c = $("#petals");
     if (!c || reduceMotion) return { burst() {} };
     const ctx = c.getContext("2d");
-    const colors = ["#c4623f", "#e08a63", "#e3a857", "#6b7a4b", "#f2e3cf", "#9c4529", "#f0b48c"];
+    const colors = ["#d4af7a", "#eadcc2", "#f6e7c4", "#a8b99a", "#f7f5ed", "#c8bead", "#a9833f"];
     let parts = [], raf = null, dpr = 1;
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -111,7 +111,13 @@
   const hero = $("#hero");
   const intro = $("#intro");
   const env = $("#envelope");
-  const startHero = () => requestAnimationFrame(() => hero.classList.add("is-in"));
+  const startHero = () => requestAnimationFrame(() => {
+    hero.classList.add("is-in");
+    const names = $(".hero__names");
+    if (!names) return;
+    if (reduceMotion) names.classList.add("is-foiled");
+    else setTimeout(() => names.classList.add("is-foiled"), 2100);
+  });
 
   if (document.body.classList.contains("intro-active")) {
     let opened = false, finished = false;
@@ -129,9 +135,9 @@
       opened = true;
       intro.classList.add("is-opening");
       env.classList.add("is-open");
-      setTimeout(() => env.classList.add("is-flap-back"), 650);
+      setTimeout(() => env.classList.add("is-flap-back"), 340);
       setTimeout(() => env.classList.add("is-letter"), 700);
-      setTimeout(finish, 2700);
+      setTimeout(finish, 5400);
     };
     env.addEventListener("click", open);
     $("#intro-open").addEventListener("click", open);
@@ -370,8 +376,8 @@
       if (!r) throw new Error("no route");
       const coords = r.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
       const lines = [
-        L.polyline(coords, { color: "#fbf4ea", weight: 9, opacity: 0.9, className: "route-line" }),
-        L.polyline(coords, { color: "#c4623f", weight: 5, opacity: 0.95, className: "route-line" }),
+        L.polyline(coords, { color: "#f7f5ed", weight: 9, opacity: 0.9, className: "route-line" }),
+        L.polyline(coords, { color: "#a9833f", weight: 5, opacity: 0.95, className: "route-line" }),
       ];
       routeLayer = L.layerGroup(lines).addTo(dirMap);
       // pathLength=1 lets CSS "draw" the line regardless of its pixel length
@@ -382,7 +388,7 @@
       $("#route-time").textContent = mins >= 60 ? `${Math.floor(mins / 60)}ώ ${mins % 60}'` : `~${mins}'`;
       routeMsg.textContent = "Οι χρόνοι είναι ενδεικτικοί — το καλοκαίρι υπολογίστε λίγη κίνηση.";
     } catch (err) {
-      routeLayer = L.polyline([[o.lat, o.lng], [dest.lat, dest.lng]], { color: "#c4623f", weight: 3, dashArray: "8 8" }).addTo(dirMap);
+      routeLayer = L.polyline([[o.lat, o.lng], [dest.lat, dest.lng]], { color: "#8a6a2f", weight: 3, dashArray: "8 8" }).addTo(dirMap);
       dirMap.flyToBounds(routeLayer.getBounds(), { padding: [60, 60], duration: 0.9 });
       routeInfo.querySelector(".route-info__stats").hidden = true;
       routeMsg.textContent = "Ανοίξτε τη διαδρομή στο Google Maps για αναλυτικές οδηγίες.";
@@ -484,6 +490,27 @@
         fit(visible);
       })
     );
+
+    const panel = $("#chania-content");
+    const openBtn = $("#chania-toggle");
+    if (panel && openBtn) {
+      const openGuide = () => {
+        if (!panel.hidden) return;
+        panel.hidden = false;
+        openBtn.setAttribute("aria-expanded", "true");
+        openBtn.closest(".chania-cta").hidden = true;
+        panel.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
+        if (gMap) {
+          requestAnimationFrame(() => {
+            gMap.invalidateSize();
+            gMap.fitBounds(entries.map((e) => [e.p.lat, e.p.lng]), { padding: [36, 36], maxZoom: 13 });
+          });
+        }
+      };
+      openBtn.addEventListener("click", openGuide);
+      $$('a[href="#chania"]').forEach((a) => a.addEventListener("click", openGuide));
+      if (location.hash === "#chania") openGuide();
+    }
   }
 
   /* ---------------- RSVP ---------------- */
@@ -491,6 +518,7 @@
     const form = $("#rsvp-form");
     const note = $("#rsvp-note");
     const submit = $("#rsvp-submit");
+    const submitLabel = $("#rsvp-submit-label") || submit;
     const thanks = $("#rsvp-thanks");
     const ifAttending = $("#if-attending");
     const cfg = W.rsvp;
@@ -594,7 +622,7 @@
       }
 
       submit.disabled = true;
-      submit.textContent = "Αποστολή…";
+      submitLabel.textContent = "Αποστολή…";
       try {
         if (demo) {
           console.info("[RSVP demo] Θα στέλναμε στο Google Form:", Object.fromEntries(body));
@@ -609,7 +637,7 @@
         note.classList.add("is-error");
       } finally {
         submit.disabled = false;
-        submit.textContent = "Αποστολή";
+        submitLabel.textContent = "Αποστολή";
       }
     });
 
